@@ -1,382 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap');
-
-* {
-  box-sizing: border-box;
-  font: 18px "Nunito", sans-serif;
-  color: black;
-  margin: 0;
-  padding: 0;
+/* Chỉ giữ bố cục riêng của trang Bookmarks ở đây. */
+/* Chừa chỗ cho thanh cố định khi mở trang và khi cuộn đến liên kết. */
+html {
+  --nav-top: calc(1rem + env(safe-area-inset-top, 0px));
+  --nav-space: calc(var(--nav-top) + 3.5rem);
+  scroll-padding-top: var(--nav-space);
 }
-
-html,
-body {
-  height: 100%;
-  margin: 0
-}
-
-body {
-  background: #fff;
-  text-align: center;
-}
-
-
-:root {
-  --c1: #ffd9c2;
-  --c2: #f9c8d8;
-  --c3: #f5b7c5;
-  --c4: #e5c8ff;
-  --c5: #d3ccff;
-  --c6: #c7d8ff;
-  --c7: #cfe6ff;
-  --c8: #eaf2ff;
-  --p1x: 60%;
-  --p1y: 28%;
-  --p2x: 48%;
-  --p2y: 40%;
-  --p3x: 40%;
-  --p3y: 55%;
-  --p4x: 78%;
-  --p4y: 18%;
-  --p5x: 88%;
-  --p5y: 66%;
-  --p6x: 22%;
-  --p6y: 78%;
-  --p7x: 34%;
-  --p7y: 86%;
-  --p8x: 16%;
-  --p8y: 36%;
-}
-
-body::before {
-  content: "";
+.page { padding-top: calc(var(--nav-space) + clamp(16px, 4vw, 44px)); }
+.card { text-align: center; }
+nav {
   position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 50% at var(--p1x) var(--p1y), var(--c1) 0%, rgba(255, 217, 194, 0) 60%),
-    radial-gradient(50% 45% at var(--p2x) var(--p2y), var(--c2) 0%, rgba(249, 200, 216, 0) 62%),
-    radial-gradient(55% 48% at var(--p3x) var(--p3y), var(--c3) 0%, rgba(245, 183, 197, 0) 65%),
-    radial-gradient(60% 55% at var(--p4x) var(--p4y), var(--c5) 0%, rgba(211, 204, 255, 0) 68%),
-    radial-gradient(65% 55% at var(--p5x) var(--p5y), var(--c6) 0%, rgba(199, 216, 255, 0) 70%),
-    radial-gradient(65% 55% at var(--p6x) var(--p6y), var(--c7) 0%, rgba(207, 230, 255, 0) 72%),
-    radial-gradient(70% 60% at var(--p7x) var(--p7y), var(--c8) 0%, rgba(234, 242, 255, 0) 74%),
-    radial-gradient(65% 55% at var(--p8x) var(--p8y), var(--c4) 0%, rgba(229, 200, 255, 0) 66%);
-  background-blend-mode: screen;
-  filter: blur(8px) saturate(110%);
-  animation: subtle-zoom 28s ease-in-out infinite;
-}
-
-@keyframes subtle-zoom {
-  0% {
-    transform: scale(1)
-  }
-
-  50% {
-    transform: scale(1.03)
-  }
-
-  100% {
-    transform: scale(1)
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::before {
-    animation: none
-  }
-}
-
-
-#loader {
-  position: fixed;
-  inset: 0;
+  inset: var(--nav-top) 0 auto;
+  width: fit-content;
+  margin-inline: auto;
+  z-index: 10;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  z-index: 9999;
-  opacity: 1;
-  transform: scale(1);
-  transition: opacity .7s ease, transform .7s ease;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--card-brd);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #4856ff1a, #2dbeff0d), var(--card-bg);
+  box-shadow: inset 0 1px #ffffff0d, 0 8px 28px #02081a40;
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  transition: transform .22s ease, opacity .18s ease;
 }
-
-#loader.hide {
+nav.is-hidden:not(:focus-within) {
+  transform: translateY(calc(-100% - var(--nav-top)));
   opacity: 0;
-  transform: scale(1.03);
   pointer-events: none;
 }
-
-.bar {
-  width: min(240px, 70vw);
-  height: 4px;
-  background: #f1f5f9;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.bar .fill {
-  --progress: 0;
-  display: block;
-  height: 100%;
-  width: calc(var(--progress) * 1%);
-  background: linear-gradient(90deg,
-      var(--c1),
-      var(--c2),
-      var(--c3),
-      var(--c4),
-      var(--c5),
-      var(--c6),
-      var(--c7),
-      var(--c8));
-  background-size: 200% 100%;
-  animation: gradient-slide 3s ease infinite;
+nav a {
+  padding: .625rem 1.375rem;
   border-radius: inherit;
-  transition: width .2s ease;
-}
-
-@keyframes gradient-slide {
-  0% {
-    background-position: 0% 50%
-  }
-
-  50% {
-    background-position: 100% 50%
-  }
-
-  100% {
-    background-position: 0% 50%
-  }
-}
-
-
-body.ready::before {
-  animation: subtle-zoom 28s ease-in-out infinite, fadein 800ms ease both;
-}
-
-@keyframes fadein {
-  from {
-    opacity: 0
-  }
-
-  to {
-    opacity: 1
-  }
-}
-
-footer {
-  text-align: center;
-  padding: 20px 0;
-  font-size: 14px;
-  color: #666;
-}
-
-nav {
-  margin: 20px 0;
-}
-
-nav ul {
-  list-style: none;
-  display: inline-flex;
-  gap: 20px;
-}
-nav ul li a {
-  text-decoration: none;
-  color: #333;
-  font-weight: 500;
-  transition: color .3s ease;
-}
-
-
-.timeline {
-  position: relative;
-  max-width: 1000px;
-  margin: auto;
-  padding: 50px 0;
-}
-
-/* line giữa */
-.timeline::before {
-  content: "";
-  position: absolute;
-  width: 3px;
-  background: #444;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-/* item */
-.timeline article {
-  position: relative;
-  width: 50%;
-  padding: 20px 40px;
-  margin-bottom: 30px;
-
-  background: #111;
-  color: #fff;
-  border-radius: 10px;
-
-  /* animation (GIỮ) */
-  opacity: 0;
-  transform: translateY(50px);
-  transition: 0.5s;
-}
-
-/* khi hiện */
-.timeline article.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* trái */
-.timeline article:nth-child(odd) {
-  left: 0;
-  text-align: right;
-}
-
-/* phải */
-.timeline article:nth-child(even) {
-  left: 50%;
-}
-
-@media (max-width: 768px) {
-
-  /* kéo line sang trái */
-  .timeline::before {
-    left: 20px;
-    transform: none;
-  }
-
-  .timeline article {
-    width: 100%;
-    left: 0 !important;
-    padding: 20px 20px 20px 50px;
-    text-align: left !important;
-  }
-
-  /* dot nằm theo line */
-  .timeline article::before {
-    left: 12px !important;
-    right: auto;
-  }
-
-}
-.cool-btn {
-  margin-top: 20px;
-  padding: 20px 100px;
-  border: none;
-  border-radius: 999px;
-  color: white;
-  font-size: 18px;
+  font-size: .9375rem;
   font-weight: 600;
-  background: linear-gradient(90deg, #3aa0ff, #1e6fd9);
-  cursor: pointer;
-
-  box-shadow: 0 10px 30px rgba(0,140,255,0.4);
-  transition: all 0.25s ease;
-}
-
-.cool-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 15px 40px rgba(0,140,255,0.6);
-}
-
-/* overlay */
-.popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background: rgba(0,0,0,0.3);
-  backdrop-filter: blur(6px);
-
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-}
-.popupz {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background: rgba(0,0,0,0.3);
-  backdrop-filter: blur(6px);
-
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-}
-
-/* khi mở */
-.popup.show {
-  opacity: 1;
-  visibility: visible;
-}
-.popupz.zshow {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* nội dung popup */
-.popup-content {
-  padding: 25px 35px;
-  border-radius: 16px;
-  text-align: center;
-
-  transform: scale(0.8);
-  opacity: 0;
-  transition: all 0.3s ease;
-  background:white;
-}
-.popupz-zcontent {
-  padding: 25px 35px;
-  border-radius: 16px;
-  text-align: center;
-
-  transform: scale(0.8);
-  opacity: 0;
-  transition: all 0.3s ease;
-  background:white;
-}
-
-
-/* animation khi mở */
-.popup.show .popup-content {
-  transform: scale(1);
-  opacity: 1;
-}
-.popupz.zshow .popupz-zcontent {
-  transform: scale(1);
-  opacity: 1;
-}
-/* list */
-.popup-content ul {
-  list-style: none;
-  padding: 0;
-}
-
-.popup-content li {
-  margin: 10px 0;
-}
-
-.popup-content a {
+  color: #bac9e6;
   text-decoration: none;
-  color: #1e6fd9;
-  font-weight: 500;
+  transition: color .2s, background-color .2s;
 }
-
-.site-foot{margin-top:22px;text-align:center;font-size:.76rem;color:var(--muted)}
-.site-foot svg{width:11px;height:11px;color:#ff6b81;vertical-align:-1px}
+nav a:is(:hover, :focus-visible) {
+  color: white;
+  background-color: rgba(140, 170, 255, .12);
+}
+nav a[aria-current] {
+  color: var(--text);
+  background: linear-gradient(135deg, #3d6bff59, #7a5bff40);
+  box-shadow: inset 0 0 0 1px rgba(140, 170, 255, .2);
+}
+h1 { font-size: clamp(1.25rem, 5vw, 2rem); }
+.m-row { margin-top: 16px; }

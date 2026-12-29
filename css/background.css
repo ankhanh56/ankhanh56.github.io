@@ -1,0 +1,78 @@
+body {
+  background:
+    radial-gradient(
+      1100px 750px at 85% -10%,
+      rgba(64, 98, 255, 0.15),
+      transparent 60%
+    ),
+    radial-gradient(
+      950px 700px at -10% 110%,
+      rgba(56, 190, 255, 0.09),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #0c1529 0%, #0a1122 55%, #0b1428 100%);
+  background-attachment: fixed;
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+}
+.blob.b1 {
+  width: 55vmax;
+  height: 55vmax;
+  top: -22vmax;
+  left: -16vmax;
+  background: radial-gradient(circle, rgba(72, 86, 255, 0.22), transparent 65%);
+  animation: drift1 26s ease-in-out infinite alternate;
+}
+.blob.b2 {
+  width: 48vmax;
+  height: 48vmax;
+  bottom: -20vmax;
+  right: -14vmax;
+  background: radial-gradient(
+    circle,
+    rgba(45, 190, 255, 0.14),
+    transparent 65%
+  );
+  animation: drift2 30s ease-in-out infinite alternate;
+}
+.blob.b3 {
+  width: 36vmax;
+  height: 36vmax;
+  top: 38%;
+  left: 56%;
+  background: radial-gradient(
+    circle,
+    rgba(130, 90, 255, 0.13),
+    transparent 65%
+  );
+  animation: drift3 34s ease-in-out infinite alternate;
+}
+@keyframes drift1 {
+  to {
+    transform: translate(6vmax, 5vmax) scale(1.08);
+  }
+}
+@keyframes drift2 {
+  to {
+    transform: translate(-5vmax, -4vmax) scale(1.1);
+  }
+}
+@keyframes drift3 {
+  to {
+    transform: translate(-7vmax, -6vmax) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}

@@ -2,80 +2,62 @@
 <html lang="en">
 
 <head>
-
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="stylesheet" href="./css/style.css" />
-    <link rel="stylesheet" href="../css/reset.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="icon" href="../images/ayakakhung.webp" type="image/x-icon" />
-    <title>An Khánh</title>
-  </head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="icon" href="../images/ayakakhung.webp" type="image/webp" />
+  <link rel="stylesheet" href="../css/background.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../css/shared.css" />
+  <link rel="stylesheet" href="./css/style.css?v=7" />
+  <meta name="theme-color" content="#0a1220" />
+  <title>An Khánh</title>
 </head>
 
 <body>
-  <div id="loader" aria-hidden="true">
-    <div class="bar"><span class="fill"></span></div>
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
   </div>
-  <header>
-    <nav>
-      <ul>
-        <li><a href="/ankhanh/">Home</a></li>
-        <li><a href="../">About</a></li>
-      </ul>
-    </nav>
-    <section class="first-section">
-      <h1>An Khánh - 天涯客</h1>
-    </section>
-    <section class="bookmark-section">
-      <button class="cool-btn" id="bookmarkBtn">Bookmarks</button>
-      <!-- Popup -->
-      <div id="popup" class="popup">
-        <div class="popup-content">
-          <ul>
-            <li><a href="https://hub.atk.pro/" target="_blank" rel="noopener noreferrer">ATK HUB</a></li>
 
-          </ul>
-        </div>
+  <nav aria-label="Main">
+    <a href="./" aria-current="page">Home</a>
+    <a href="../">About</a>
+  </nav>
+
+  <main class="page">
+    <article class="card reveal">
+      <h1 class="reveal" style="--i: 2">An Khánh - XiaoEryx</h1>
+      <div class="reveal" style="--i: 3">
+        <button class="more-btn" type="button" data-open="bookmarks" aria-haspopup="dialog">Bookmarks</button>
       </div>
-    </section>
-    <section class="steamshowcase-section">
-      <button class="cool-btn" id="steamshowcaseBtn">Steam Showcase</button>
-      <!-- Popup -->
-      <div id="popupz" class="popupz">
-        <div class="popupz-zcontent">
-          
-      </div>
-    </section>
-  </header>
-  <footer>
-    <p class="site-foot reveal" style="--i: 6">
-      © 2026 Cục Bột · made with
+    </article>
+    <p class="site-foot reveal" style="--i: 4">
+      © 2027 XiaoEryx · made with
       <svg viewBox="0 0 24 24" fill="currentColor">
         <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572z" />
       </svg>
     </p>
-  </footer>
-  <script src="script.js" defer></script>
-  <script>
-    const items = document.querySelectorAll(".timeline article");
+  </main>
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("show");
-          }
-        });
-      },
-      {
-        threshold: 0.2,
-      },
-    );
-
-    items.forEach((item) => observer.observe(item));
-  </script>
+  <div class="modal" id="bookmarks" role="dialog" aria-modal="true" aria-labelledby="bookmarkTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M18 6l-12 12" />
+          <path d="M6 6l12 12" />
+        </svg>
+      </button>
+      <h2 class="modal-title" id="bookmarkTitle">Bookmarks</h2>
+      <a class="m-row" href="https://hub.atk.pro/" target="_blank" rel="noopener noreferrer">ATK HUB</a>
+    </div>
+  </div>
+  <script src="../js/modal.js" defer></script>
+  <script src="./nav.js" defer></script>
 </body>
 
 </html>

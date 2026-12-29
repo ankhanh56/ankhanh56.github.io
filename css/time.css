@@ -22,7 +22,7 @@ body{
   linear-gradient(transparent, rgba(255,255,255,0.08));
 }
 .date{
-   font-size:48px;
+   font-size:min(48px, 5vw);
    font-weight:600;
    letter-spacing:2px;
    margin-bottom:30px;
@@ -33,7 +33,7 @@ body{
    display:flex;
    justify-content:center;
    align-items:flex-end;
-   gap:40px;
+   gap:min(40px, 3vw);
    font-variant-numeric:tabular-nums;
    font-feature-settings:"tnum";
 }
@@ -42,39 +42,37 @@ body{
    align-items:flex-end;
 }
 #hour{
-   font-size:160px;
+   font-size:min(160px, 18vw);
    font-weight:700;
    text-shadow:0 0 30px rgba(255,255,255,0.35);
 }
 #minutes{
-   font-size:160px;
+   font-size:min(160px, 18vw);
    font-weight:700;
    text-shadow:0 0 25px rgba(255,255,255,0.25);
 }
 .seconds{
-   font-size:160px;
+   font-size:min(160px, 18vw);
    font-weight:700;
    opacity:0.85;
-   width:90px;
+   min-width:2ch;
    text-align:left;
 }
 
 .colon{
-   font-size:140px;
-   margin:0 12px;
+   font-size:min(140px, 15vw);
+   margin:0 min(12px, 1vw);
    font-weight:600;
 }
 
 .period{
-  position:relative;
-  right:-100px;
-  font-size:26px;
+  font-size:min(26px, 4vw);
   font-weight:600;
-  padding:10px 22px;
+  padding:min(10px, 1vw) min(22px, 2vw);
   border-radius:50px;
   background:rgba(255,255,255,0.08);
   backdrop-filter:blur(6px);
   letter-spacing:2px;
-  min-width:80px;
+  white-space:nowrap;
   text-align:center;
 }
