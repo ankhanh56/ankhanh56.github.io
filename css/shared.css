@@ -139,6 +139,18 @@ body.no-scroll {
   color: #ff6b81;
   vertical-align: -1px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .site-foot svg {
+    transform-origin: center;
+    animation: footer-heartbeat 2.6s ease-in-out 1.3s infinite;
+  }
+}
+@keyframes footer-heartbeat {
+  0%, 30%, 100% { transform: scale(1); }
+  7% { transform: scale(1.15); }
+  13% { transform: scale(1.02); }
+  19% { transform: scale(1.09); }
+}
 
 /* ================= MODALS ================= */
 .modal {
