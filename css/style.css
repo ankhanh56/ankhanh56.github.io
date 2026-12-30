@@ -152,7 +152,6 @@ section {
 }
 .d-row.copy:hover {
   background: rgba(140, 170, 255, 0.08);
-  box-shadow: none;
 }
 .d-ico {
   width: 38px;
