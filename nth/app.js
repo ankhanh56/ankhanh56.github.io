@@ -28,12 +28,9 @@
       : `${minutes}:${String(seconds).padStart(2, "0")}`;
   }
 
-  function formatViews(value) {
-    const count = Number(value || 0);
-    if (count >= 1_000_000) return `${(count / 1_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} Tr lượt xem`;
-    if (count >= 1_000) return `${(count / 1_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} N lượt xem`;
-    return `${count.toLocaleString("vi-VN")} lượt xem`;
-  }
+  const dateFormat = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric"
+  });
 
   function createCard(item) {
     const videoId = item.id;
@@ -41,7 +38,7 @@
     const channel = escapeHtml(item.channel || "YouTube");
     const thumbnail = "https://i.ytimg.com/vi/" + encodeURIComponent(videoId) + "/hqdefault.jpg";
     const duration = formatDuration(item.duration);
-    const views = item.views;
+    const published = Date.parse(item.publishedAt);
     const safeId = encodeURIComponent(videoId);
 
     const article = document.createElement("article");
@@ -52,12 +49,9 @@
         ${duration ? `<span class="duration">${duration}</span>` : ""}
       </a>
       <div class="video-info">
-        <span class="channel-avatar" aria-hidden="true">▶</span>
-        <div class="video-text">
-          <a class="video-title" href="https://www.youtube.com/watch?v=${safeId}" target="_blank" rel="noopener noreferrer">${title}</a>
-          <p class="channel-name">${channel}</p>
-          ${views ? `<p class="video-meta">${formatViews(views)}</p>` : ""}
-        </div>
+        <a class="video-title" title="${title}" href="https://www.youtube.com/watch?v=${safeId}" target="_blank" rel="noopener noreferrer">${title}</a>
+        <span class="channel-name" title="${channel}">${channel}</span>
+        ${Number.isFinite(published) ? `<time datetime="${new Date(published).toISOString()}">${dateFormat.format(published)}</time>` : ""}
       </div>`;
     return article;
   }
@@ -66,10 +60,8 @@
   const form = document.querySelector("#login-form");
   const message = document.querySelector("#login-error");
   const page = document.querySelector("main");
-  const logout = document.querySelector("#logout");
   let token = "", expiration, pending, active = false;
   const submit = form.querySelector("button");
-  const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("nth-auth") : null;
 
   const errors = {
     quota: "YouTube đã hết hạn mức. Vui lòng thử lại sau.",
@@ -109,7 +101,7 @@
     active = false;
     token = "";
     grid.replaceChildren();
-    page.hidden = logout.hidden = loadMoreButton.hidden = true;
+    page.hidden = loadMoreButton.hidden = true;
     message.textContent = reason;
     form.reset();
     if (!dialog.open) dialog.showModal();
@@ -143,7 +135,7 @@
     if (token) expiration = setTimeout(() => lock("Phiên tạm đã hết hạn."), result.ttl);
     document.querySelector("#session-note").hidden = !token;
     dialog.close();
-    page.hidden = logout.hidden = false;
+    page.hidden = false;
     load(true);
   }
 
@@ -179,25 +171,6 @@
       form.elements.password.value = "";
       submit.disabled = false;
     }
-  };
-  logout.onclick = async () => {
-    const session = token;
-    lock("Đang đăng xuất…");
-    submit.disabled = true;
-    try {
-      await request("/logout", {}, session);
-      channel?.postMessage("logout");
-      await restore();
-    } catch (error) {
-      if (error.status === 401) await restore();
-      else {
-        message.textContent = "Chưa xác nhận đăng xuất. Hãy kết nối lại hoặc xoá cookie của trang.";
-        submit.disabled = false;
-      }
-    }
-  };
-  if (channel) channel.onmessage = event => {
-    if (event.data === "logout") lock();
   };
   dialog.oncancel = event => event.preventDefault();
   refreshButton.onclick = () => load(true);

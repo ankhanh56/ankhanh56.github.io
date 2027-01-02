@@ -3,11 +3,6 @@
 body:has(dialog[open]) .page { visibility: hidden; }
 body:has(dialog[open]) nav { visibility: hidden; }
 button:disabled { opacity: .6; cursor: not-allowed; }
-#logout {
-  margin-top: 20px; padding: 10px 16px; color: var(--muted); font-size: .8rem;
-  cursor: pointer; border: none; background: transparent;
-}
-#logout:hover, #logout:focus-visible { color: var(--text); text-decoration: underline; }
 .eyebrow { color: #9db4ff; font-weight: 700; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
 #login {
   margin: auto; width: min(420px, calc(100% - 32px)); max-height: 92dvh;
@@ -51,11 +46,24 @@ h1 { margin-top: 4px; font-size: clamp(1.35rem,4vw,2.1rem); letter-spacing: -.03
 .thumbnail img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .thumbnail:hover img { transform: scale(1.035); }
 .duration { position: absolute; right: 10px; bottom: 10px; background: #080f22e0; color: white; border-radius: 7px; padding: 3px 7px; font-size: .74rem; }
-.video-info { display: flex; gap: 12px; padding: 18px; }
-.channel-avatar { display: grid; place-items: center; flex: 0 0 34px; height: 34px; background: #5865f224; color: #adbeff; border-radius: 12px; font-size: .8rem; }
-.video-text { min-width: 0; }
-.video-title { color: var(--text); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
-.channel-name,.video-meta { margin-top: 4px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.video-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding: 11px 15px 13px;
+  color: var(--muted);
+  font-size: .76rem;
+  opacity: .8;
+  transition: opacity .25s ease;
+}
+/* Chỉ làm mờ phần chữ, giữ nguyên thumbnail và thời lượng. */
+@media (hover: hover) {
+  .video-info { opacity: .52; }
+}
+.video-card:is(:hover, :focus-within) .video-info { opacity: 1; }
+.video-title, .channel-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.video-title { grid-column: 1 / -1; color: #bdcbe4; font-size: .9rem; font-weight: 500; text-decoration: none; }
+.video-info time { font-variant-numeric: tabular-nums; }
 @media (max-width: 980px) { .video-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 620px) {
   .video-grid { grid-template-columns: minmax(0,1fr); }
