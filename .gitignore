@@ -2,3 +2,11 @@
 .vscode/
 README.md
 .env*
+
+# Cloudflare Workers — local credentials and tools
+.dev.vars*
+.wrangler/
+node_modules/
+.pnpm-store/
+
+_nth-worker/
