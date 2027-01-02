@@ -14,11 +14,11 @@
   <link rel="stylesheet" href="../css/background.css">
   <link rel="stylesheet" href="../css/shared.css">
   <link rel="stylesheet" href="../css/nav.css">
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
   <script src="./config.js?v=2" defer></script>
   <script src="../js/nav.js" defer></script>
   <script src="../js/footer.js" defer></script>
-  <script src="./app.js?v=3" defer></script>
+  <script src="./app.js?v=4" defer></script>
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -29,7 +29,6 @@
   <nav aria-label="Điều hướng">
     <a href="../">Home</a>
     <a href="./" aria-current="page">Video</a>
-    <button id="logout" hidden>Đăng xuất</button>
   </nav>
   <div class="page">
     <main class="library" hidden>
@@ -45,10 +44,12 @@
           Tải lại
         </button>
       </header>
+      <p id="session-note" class="status" hidden>Trình duyệt chặn cookie. Phiên này chỉ sử dụng được trong tab hiện tại.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <section id="video-grid" class="video-grid" aria-label="Danh sách video"></section>
       <button id="load-more" class="more-btn" hidden>Tải thêm video</button>
     </main>
+    <button type="button" id="logout" hidden>Đăng xuất</button>
     <footer class="site-foot reveal" data-include="footer"></footer>
   </div>
   <dialog id="login" class="card" aria-labelledby="login-title">
@@ -61,7 +62,6 @@
       </div>
       <p class="eyebrow">XiaoEryx · Video</p>
       <h2 id="login-title">Đăng nhập</h2>
-      <p class="subtitle">Dùng tài khoản được cấp để xem video.</p>
       <label>Tài khoản<input name="username" autocomplete="username" maxlength="48" autocapitalize="none" required autofocus></label>
       <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
       <p id="login-error" class="status error" role="alert"></p>

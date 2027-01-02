@@ -67,17 +67,31 @@
   const message = document.querySelector("#login-error");
   const page = document.querySelector("main");
   const logout = document.querySelector("#logout");
-  let token = "", expiration, pending;
+  let token = "", expiration, pending, active = false;
+  const submit = form.querySelector("button");
+  const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("nth-auth") : null;
+
+  const errors = {
+    quota: "YouTube đã hết hạn mức. Vui lòng thử lại sau.",
+    denied: "Google từ chối quyền truy cập. Hãy kiểm tra giới hạn API key của Worker trong Google Cloud.",
+    key: "Khoá YouTube của máy chủ không hợp lệ.",
+    disabled: "Dự án Google Cloud chưa bật YouTube Data API v3.",
+    parameters: "YouTube từ chối tham số. Hãy kiểm tra cấu hình playlist.",
+    playlist: "Không tìm thấy playlist. Hãy kiểm tra ID hoặc quyền xem trên YouTube.",
+    private: "YouTube không cho phép truy cập playlist này.",
+    upstream: "Chưa nhận được phản hồi hợp lệ từ YouTube. Hãy thử tải lại."
+  };
 
   async function request(route, body, session = token, signal) {
     const headers = { "Content-Type": "application/json" };
     if (session) headers.Authorization = "Bearer " + session;
     const response = await fetch(config.worker + route, {
       method: "POST", headers, body: JSON.stringify(body || {}),
-      cache: "no-store", redirect: "error", credentials: "omit", signal
+      cache: "no-store", redirect: "error", credentials: "include", signal
     });
     if (!response.ok) {
-      const error = new Error(({
+      const { code } = await response.json().catch(() => ({}));
+      const error = new Error(errors[code] || ({
         401: "Tài khoản hoặc mật khẩu không đúng.",
         429: "Bạn thao tác quá nhanh. Vui lòng thử lại sau một phút.",
         503: "Máy chủ chưa cấu hình xong."
@@ -92,6 +106,7 @@
     clearTimeout(expiration);
     pending?.abort();
     pending = null;
+    active = false;
     token = "";
     grid.replaceChildren();
     page.hidden = logout.hidden = loadMoreButton.hidden = true;
@@ -101,7 +116,7 @@
   }
 
   async function load(reset) {
-    if (pending || !token) return;
+    if (pending || !active) return;
     const job = pending = new AbortController();
     refreshButton.disabled = loadMoreButton.disabled = true;
     setStatus("Đang tải video…");
@@ -114,7 +129,7 @@
       setStatus(grid.children.length ? "Đang hiển thị " + grid.children.length + " video." : "Chưa có video để hiển thị.");
     } catch (error) {
       if (job !== pending) return;
-      if (error.status === 401) lock("Phiên đã hết hạn. Hãy đăng nhập lại.");
+      if (error.status === 401) lock("Phiên đã hết hoặc quyền xem đã thay đổi. Hãy đăng nhập lại.");
       else setStatus(error.status ? error.message : "Không kết nối được máy chủ.", "error");
     } finally {
       if (pending === job) pending = null;
@@ -122,45 +137,79 @@
     }
   }
 
+  function unlock(result) {
+    token = result.token || "";
+    active = true;
+    if (token) expiration = setTimeout(() => lock("Phiên tạm đã hết hạn."), result.ttl);
+    document.querySelector("#session-note").hidden = !token;
+    dialog.close();
+    page.hidden = logout.hidden = false;
+    load(true);
+  }
+
+  // Worker kiểm tra cookie HttpOnly. Nếu cookie bị chặn, dùng mã tạm trong RAM.
+  async function restore() {
+    submit.disabled = true;
+    try {
+      const result = await request("/session");
+      if (result.remembered) unlock(result);
+      else lock();
+    } catch (error) {
+      lock(error.status === 401 ? "" : "Không kiểm tra được phiên. Hãy thử lại.");
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
   form.onsubmit = async event => {
     event.preventDefault();
-    const button = form.querySelector("button");
-    if (button.disabled) return;
-    button.disabled = true;
+    if (submit.disabled) return;
+    submit.disabled = true;
     message.textContent = "";
     try {
       const result = await request("/login", {
         username: form.elements.username.value.trim().toLowerCase(),
-        password: form.elements.password.value
+        password: form.elements.password.value,
+        remember: true
       });
-      token = result.token;
-      expiration = setTimeout(() => lock("Phiên đã hết hạn."), result.ttl);
-      dialog.close();
-      page.hidden = logout.hidden = false;
-      load(true);
+      unlock(result);
     } catch (error) {
       message.textContent = error.status ? error.message : "Không kết nối được máy chủ.";
     } finally {
       form.elements.password.value = "";
-      button.disabled = false;
+      submit.disabled = false;
     }
   };
-  logout.onclick = () => {
+  logout.onclick = async () => {
     const session = token;
-    lock();
-    request("/logout", {}, session).catch(() => {
-      if (!token) message.textContent = "Đã ẩn video. Máy chủ chưa xác nhận đăng xuất.";
-    });
+    lock("Đang đăng xuất…");
+    submit.disabled = true;
+    try {
+      await request("/logout", {}, session);
+      channel?.postMessage("logout");
+      await restore();
+    } catch (error) {
+      if (error.status === 401) await restore();
+      else {
+        message.textContent = "Chưa xác nhận đăng xuất. Hãy kết nối lại hoặc xoá cookie của trang.";
+        submit.disabled = false;
+      }
+    }
+  };
+  if (channel) channel.onmessage = event => {
+    if (event.data === "logout") lock();
   };
   dialog.oncancel = event => event.preventDefault();
   refreshButton.onclick = () => load(true);
   loadMoreButton.onclick = () => load(false);
   window.addEventListener("pagehide", () => lock());
-  lock();
+  window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(config.worker || "") &&
       !/^http:\/\/127\.0\.0\.1:\d+$/.test(config.worker || "")) {
-    message.textContent = "Chưa cấu hình địa chỉ máy chủ video.";
-    form.querySelector("button").disabled = true;
+    lock("Chưa cấu hình địa chỉ máy chủ video.");
+    submit.disabled = true;
+  } else {
+    restore();
   }
 })();
 
